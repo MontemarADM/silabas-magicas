@@ -1,0 +1,1725 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Sílabas Mágicas — aprender a leer</title>
+<meta name="description" content="Juego para aprender a leer en español: sílabas, palabras y frases con método fonético estructurado y el silabario hispanoamericano.">
+<meta name="theme-color" content="#2B4A3A">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Sílabas Mágicas">
+<link rel="manifest" href="./manifest.json">
+<link rel="icon" href="./favicon.ico" sizes="any">
+<link rel="icon" type="image/png" sizes="32x32" href="./icon-32.png">
+<link rel="icon" type="image/png" sizes="16x16" href="./icon-16.png">
+<link rel="apple-touch-icon" sizes="180x180" href="./icon-180.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Alfa+Slab+One&family=Baloo+2:wght@500;600;700;800&display=swap">
+<style>html,body{background:#F6EEDB;}</style>
+</head>
+<body>
+<style>
+  :root{
+    --paper:      #F6EEDB;
+    --paper-line: #E8DBBC;
+    --ink:        #2B2118;
+    --ink-soft:   #6A5641;
+    --board:      #2B4A3A;
+    --board-dark: #1C3326;
+    --chalk:      #F5E6A8;
+    --card:       #FFFBF1;
+    --card-2:     #FDF6E6;
+    --wood:       #EBD3AE;
+    --wood-dark:  #B8874F;
+    --good:       #3F8F5E;
+    --good-dark:  #2C6944;
+    --bad:        #C1502E;
+    --gold:       #D8A32B;
+
+    --e1: #1E7C82;  --e1s: #D9EFEE;
+    --e2: #5B8C3A;  --e2s: #E4EFD7;
+    --e3: #B4622E;  --e3s: #F5E3D3;
+    --e4: #7A5AA8;  --e4s: #E9E2F4;
+    --e5: #B03A5B;  --e5s: #F7DEE5;
+
+    --shadow-card: 0 4px 0 rgba(0,0,0,0.10);
+    --radius: 20px;
+  }
+
+  *{ box-sizing:border-box; }
+  html,body{ margin:0; padding:0; }
+
+  body{
+    background:
+      repeating-linear-gradient(to bottom, transparent 0 37px, var(--paper-line) 37px 38px),
+      var(--paper);
+    color: var(--ink);
+    font-family: 'Baloo 2', ui-rounded, 'Segoe UI', system-ui, sans-serif;
+    min-height: 100vh;
+    -webkit-font-smoothing: antialiased;
+    overflow-x: hidden;
+  }
+
+  h1,h2,h3,.display{
+    font-family:'Alfa Slab One', Georgia, serif;
+    font-weight:400; text-wrap:balance; letter-spacing:0.01em;
+  }
+  button{ font-family: inherit; }
+  :focus-visible{ outline:3px solid #2E5DBF; outline-offset:2px; }
+
+  #app{
+    max-width: 660px;
+    margin: 0 auto;
+    padding: 0 16px 110px;
+    min-height: 100vh;
+  }
+
+  /* ============ HEADER ============ */
+  .board-header{
+    background: linear-gradient(180deg, var(--board), var(--board-dark));
+    border-radius: 0 0 24px 24px;
+    margin: 0 -16px 18px;
+    padding: 16px 18px 18px;
+    box-shadow: 0 6px 0 rgba(0,0,0,0.16), inset 0 0 0 2px rgba(255,255,255,0.06);
+  }
+  .bh-row{ display:flex; align-items:center; justify-content:space-between; gap:10px; }
+  .bh-left{ display:flex; align-items:center; gap:10px; min-width:0; }
+  .board-title{
+    color: var(--chalk); margin:0;
+    font-size: clamp(1.25rem, 5.2vw, 1.85rem);
+    text-shadow: 0 0 10px rgba(245,230,168,0.3), 2px 2px 0 rgba(0,0,0,0.25);
+    white-space:nowrap; overflow:hidden; text-overflow:ellipsis;
+  }
+  .board-sub{ color:#C6DCCE; font-size:0.85rem; margin:3px 0 0; font-weight:600; opacity:0.9; }
+  .hchip{
+    display:flex; align-items:center; gap:5px;
+    background: rgba(0,0,0,0.24);
+    border:2px solid rgba(245,230,168,0.35);
+    color: var(--chalk); padding:6px 11px; border-radius:999px;
+    font-weight:800; font-variant-numeric: tabular-nums; white-space:nowrap; font-size:0.9rem;
+  }
+  .icon-btn{
+    background: rgba(0,0,0,0.24); border:2px solid rgba(245,230,168,0.35);
+    color: var(--chalk); width:38px; height:38px; border-radius:50%;
+    font-size:1.05rem; cursor:pointer; display:flex; align-items:center; justify-content:center; flex-shrink:0;
+  }
+  .icon-btn:active{ transform: translateY(1px); }
+  .hactions{ display:flex; gap:7px; align-items:center; }
+
+  /* ============ BUTTONS ============ */
+  .btn{
+    font-weight:800; font-size:1.02rem; color:#fff;
+    background: var(--good); border:none; border-radius:15px;
+    padding:13px 20px; box-shadow:0 5px 0 var(--good-dark); cursor:pointer;
+    display:inline-flex; align-items:center; justify-content:center; gap:8px;
+    line-height:1.2;
+  }
+  .btn:active{ transform:translateY(4px); box-shadow:0 1px 0 var(--good-dark); }
+  .btn.block{ width:100%; }
+  .btn.big{ font-size:1.18rem; padding:17px 22px; border-radius:18px; }
+  .btn.secondary{
+    background: var(--card); color:var(--ink);
+    border:2px solid var(--wood-dark); box-shadow:0 5px 0 var(--wood-dark);
+  }
+  .btn.secondary:active{ box-shadow:0 1px 0 var(--wood-dark); }
+  .btn.ghost{
+    background: transparent; color: var(--ink-soft);
+    border:2px dashed var(--wood-dark); box-shadow:none; font-size:0.95rem; padding:11px 16px;
+  }
+  .btn.ghost:active{ transform:translateY(2px); }
+  .btn.danger{ background: var(--bad); box-shadow:0 5px 0 #8E3A20; }
+  .btn.danger:active{ box-shadow:0 1px 0 #8E3A20; }
+  .btn.accent{ background: var(--acc, var(--good)); box-shadow:0 5px 0 rgba(0,0,0,0.25); }
+  .btn[disabled]{ opacity:0.45; cursor:default; }
+  .btn-row{ display:flex; gap:10px; }
+  .btn-row > *{ flex:1; }
+  .actions-col{ display:flex; flex-direction:column; gap:10px; margin-top:16px; }
+
+  /* ============ TABS ============ */
+  .tabbar{
+    position:fixed; left:0; right:0; bottom:0; z-index:40;
+    background: var(--card);
+    border-top:3px solid var(--wood-dark);
+    box-shadow:0 -3px 12px rgba(0,0,0,0.08);
+    display:flex; justify-content:center; gap:4px; padding:7px 8px calc(7px + env(safe-area-inset-bottom));
+  }
+  .tabbar button{
+    background:none; border:none; cursor:pointer;
+    display:flex; flex-direction:column; align-items:center; gap:2px;
+    padding:6px 16px; border-radius:13px; color: var(--ink-soft);
+    font-weight:700; font-size:0.72rem; min-width:78px;
+  }
+  .tabbar button .ti{ font-size:1.3rem; line-height:1; }
+  .tabbar button.on{ background: var(--wood); color: var(--ink); }
+
+  /* ============ HOME ============ */
+  .hero{
+    background: var(--card);
+    border:3px solid var(--wood-dark); border-radius:22px;
+    padding:20px 18px; margin-bottom:16px; text-align:center;
+    position:relative; overflow:hidden;
+  }
+  .hero::after{
+    content:''; position:absolute; inset:5px; border:2px dashed var(--paper-line);
+    border-radius:16px; pointer-events:none;
+  }
+  .hero .who{ font-size:2.6rem; line-height:1; }
+  .hero h2{ margin:6px 0 2px; font-size:1.35rem; }
+  .hero p{ margin:0 0 14px; color:var(--ink-soft); font-weight:600; font-size:0.92rem; }
+  .stat-strip{
+    display:grid; grid-template-columns:repeat(3,1fr); gap:8px; margin:14px 0 0;
+  }
+  .stat-box{
+    background: var(--card-2); border:2px solid var(--paper-line);
+    border-radius:13px; padding:9px 4px;
+  }
+  .stat-box b{ display:block; font-size:1.15rem; font-variant-numeric:tabular-nums; }
+  .stat-box span{ font-size:0.68rem; color:var(--ink-soft); font-weight:700; text-transform:uppercase; letter-spacing:0.04em; }
+
+  .section-title{
+    display:flex; align-items:baseline; justify-content:space-between; gap:10px;
+    margin:22px 0 10px;
+  }
+  .section-title h3{ margin:0; font-size:1.05rem; }
+  .section-title small{ color:var(--ink-soft); font-weight:700; font-size:0.78rem; }
+
+  /* ============ STAGES / LESSONS ============ */
+  .stage{
+    border:3px solid var(--acc); border-radius:var(--radius);
+    background: var(--card); margin-bottom:14px; overflow:hidden;
+  }
+  .stage-head{
+    background: var(--acc); color:#fff;
+    padding:11px 15px; display:flex; align-items:center; justify-content:space-between; gap:10px;
+    cursor:pointer; width:100%; border:none; text-align:left;
+  }
+  .stage-head .sh-l{ display:flex; align-items:center; gap:9px; min-width:0; }
+  .stage-head .sh-em{ font-size:1.5rem; }
+  .stage-head h3{ margin:0; font-size:1rem; color:#fff; }
+  .stage-head .sh-sub{ font-size:0.75rem; opacity:0.88; font-weight:700; }
+  .stage-head .chev{ font-size:0.9rem; opacity:0.9; }
+  .lesson-list{ padding:10px; display:flex; flex-direction:column; gap:8px; }
+  .lesson-row{
+    display:flex; align-items:center; gap:11px; width:100%;
+    background: var(--card-2); border:2px solid var(--paper-line);
+    border-radius:14px; padding:9px 11px; cursor:pointer; text-align:left;
+  }
+  .lesson-row:active{ transform:translateY(2px); }
+  .lesson-row.locked{ opacity:0.5; }
+  .lesson-row.done{ border-color: var(--acc); background:#fff; }
+  .lchip{
+    width:44px; height:44px; flex-shrink:0; border-radius:11px;
+    background: var(--acc); color:#fff;
+    font-family:'Alfa Slab One',serif; font-size:1.05rem;
+    display:flex; align-items:center; justify-content:center; text-align:center;
+    line-height:1;
+  }
+  .lchip.sm{ font-size:0.8rem; }
+  .lrow-mid{ flex:1; min-width:0; }
+  .lrow-mid b{ display:block; font-size:0.95rem; }
+  .lrow-mid span{ font-size:0.76rem; color:var(--ink-soft); font-weight:600;
+    display:block; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+  .lrow-stars{ font-size:0.85rem; letter-spacing:1px; flex-shrink:0; }
+
+  /* ============ NAV BAR IN-GAME ============ */
+  .navbar{
+    display:flex; align-items:center; justify-content:space-between; gap:8px; margin-bottom:12px;
+  }
+  .navbar-l, .navbar-r{ display:flex; gap:7px; align-items:center; }
+  .nav-btn{
+    background: var(--card); border:2px solid var(--wood-dark); color:var(--ink);
+    border-radius:12px; padding:8px 12px; font-weight:800; font-size:0.85rem;
+    cursor:pointer; display:inline-flex; align-items:center; gap:5px; box-shadow:0 3px 0 var(--wood-dark);
+  }
+  .nav-btn:active{ transform:translateY(2px); box-shadow:0 1px 0 var(--wood-dark); }
+  .nav-btn.icon{ padding:8px 10px; }
+
+  .steps{ display:flex; gap:5px; align-items:center; }
+  .steps i{
+    width:26px; height:8px; border-radius:99px; display:block;
+    background:#fff; border:2px solid var(--wood-dark); opacity:0.55;
+  }
+  .steps i.done{ opacity:1; border-color:var(--good-dark); }
+  .steps i.now{ opacity:1; border-color:rgba(0,0,0,0.2); }
+  .steps i.done{ background: var(--good); }
+  .steps i.now{ background: var(--acc); }
+
+  /* ============ MASCOT ============ */
+  .mascot-bubble{ display:flex; align-items:flex-start; gap:9px; margin-bottom:14px; }
+  .mascot-bubble .emoji{ font-size:2rem; flex-shrink:0; }
+  .mascot-bubble p{
+    background: var(--card); border:2px solid var(--acc); border-radius:14px;
+    padding:9px 13px; margin:0; font-weight:700; font-size:0.95rem;
+  }
+
+  /* ============ LESSON INTRO ============ */
+  .silabario{
+    background: var(--card); border:3px solid var(--acc); border-radius:var(--radius);
+    padding:16px; margin-bottom:14px;
+  }
+  .silabario .big-letter{
+    font-family:'Alfa Slab One',serif; font-size:2.6rem; color:var(--acc);
+    text-align:center; line-height:1; margin-bottom:4px;
+  }
+  .silabario .sl-name{ text-align:center; font-weight:700; color:var(--ink-soft); font-size:0.88rem; margin-bottom:12px; }
+  .syll-grid{ display:grid; grid-template-columns:repeat(auto-fit,minmax(74px,1fr)); gap:9px; }
+  .syll-tile{
+    background: var(--accs); border:2px solid var(--acc); border-radius:12px;
+    padding:13px 4px; font-family:'Alfa Slab One',serif; font-size:1.25rem;
+    text-align:center; cursor:pointer; color:var(--ink);
+  }
+  .syll-tile:active{ transform:translateY(2px); }
+  .word-preview{ display:flex; flex-wrap:wrap; gap:8px; justify-content:center; margin-top:14px; }
+  .wp{
+    background:var(--card-2); border:2px solid var(--paper-line); border-radius:12px;
+    padding:7px 11px; font-weight:800; font-size:0.9rem; cursor:pointer;
+    display:flex; align-items:center; gap:6px;
+  }
+
+  /* ============ GAME ============ */
+  .game-card{
+    background: var(--card); border:3px solid var(--acc); border-radius:22px;
+    padding:20px 16px; text-align:center;
+  }
+  .prompt-label{
+    font-weight:800; color:var(--ink-soft); font-size:0.78rem;
+    text-transform:uppercase; letter-spacing:0.07em; margin-bottom:9px;
+  }
+  .big-emoji{ font-size:3.4rem; line-height:1; margin:4px 0; }
+  .speaker-btn{
+    background: var(--acc); color:#fff; border:none; border-radius:50%;
+    width:76px; height:76px; font-size:1.9rem; box-shadow:0 5px 0 rgba(0,0,0,0.22);
+    cursor:pointer; margin:6px auto 14px; display:flex; align-items:center; justify-content:center;
+  }
+  .speaker-btn:active{ transform:translateY(4px); box-shadow:none; }
+  .speaker-btn.sm{ width:48px; height:48px; font-size:1.2rem; box-shadow:0 3px 0 rgba(0,0,0,0.22); margin:2px auto 12px; }
+  .hint-word{ font-family:'Alfa Slab One',serif; font-size:1.2rem; letter-spacing:0.04em; color:var(--ink-soft); margin-bottom:6px; }
+
+  .options-row{ display:grid; grid-template-columns:repeat(auto-fit,minmax(80px,1fr)); gap:9px; margin-top:4px; }
+  .option-btn{
+    background:#fff; border:3px solid var(--acc); border-radius:14px;
+    padding:15px 5px; font-family:'Alfa Slab One',serif; font-size:1.2rem;
+    color:var(--ink); cursor:pointer;
+  }
+  .option-btn:active{ transform:translateY(2px); }
+  .option-btn.ok{ background:var(--good); color:#fff; border-color:var(--good-dark); }
+  .option-btn.no{ animation:shake .35s; background:#F6D9CE; }
+  .option-btn.wordy{ font-family:'Baloo 2',sans-serif; font-weight:800; font-size:0.95rem;
+    display:flex; flex-direction:column; gap:3px; align-items:center; }
+  .option-btn.wordy .oe{ font-size:1.6rem; }
+
+  .word-blanks{ display:flex; justify-content:center; gap:8px; margin:10px 0 16px; flex-wrap:wrap; }
+  .word-slot{
+    min-width:54px; height:52px; padding:0 8px;
+    border:3px dashed var(--acc); border-radius:12px;
+    display:flex; align-items:center; justify-content:center;
+    font-family:'Alfa Slab One',serif; font-size:1.2rem; background:#fff;
+  }
+  .word-slot.filled{ border-style:solid; background:var(--accs); }
+  .tiles-row{ display:flex; justify-content:center; gap:8px; flex-wrap:wrap; }
+  .tile-btn{
+    background:var(--wood); border:3px solid var(--wood-dark); border-radius:12px;
+    min-width:54px; height:52px; padding:0 10px;
+    font-family:'Alfa Slab One',serif; font-size:1.15rem; cursor:pointer;
+  }
+  .tile-btn:active{ transform:translateY(2px); }
+  .tile-btn.used{ visibility:hidden; }
+  .tile-btn.no{ animation:shake .35s; background:#F6D9CE; }
+
+  .sentence-text{ font-size:1.1rem; font-weight:700; line-height:1.55; margin:2px 0 16px; }
+  .blank{ display:inline-block; min-width:62px; border-bottom:3px solid var(--acc); color:transparent; }
+
+  .feedback-line{ min-height:24px; font-weight:800; margin-top:9px; font-size:0.95rem; }
+  .feedback-line.good{ color:var(--good); }
+  .feedback-line.bad{ color:var(--bad); }
+
+  @keyframes shake{ 0%,100%{transform:translateX(0)} 20%{transform:translateX(-6px)} 40%{transform:translateX(6px)} 60%{transform:translateX(-4px)} 80%{transform:translateX(4px)} }
+
+  /* ============ PRAISE OVERLAY ============ */
+  #praise{
+    position:fixed; inset:0; z-index:60; pointer-events:none;
+    display:flex; align-items:center; justify-content:center;
+  }
+  .praise-word{
+    font-family:'Alfa Slab One',serif;
+    font-size: clamp(1.8rem, 9vw, 3.2rem);
+    color:#fff; text-align:center; padding:14px 26px; border-radius:20px;
+    background: var(--good); border:4px solid #fff;
+    box-shadow:0 10px 30px rgba(0,0,0,0.3);
+    animation: pop 900ms cubic-bezier(.18,.9,.3,1.2) forwards;
+    text-wrap:balance; max-width:86vw;
+  }
+  .praise-word.miss{ background: var(--bad); }
+  @keyframes pop{
+    0%{ transform:scale(0.3) rotate(-8deg); opacity:0; }
+    18%{ transform:scale(1.1) rotate(2deg); opacity:1; }
+    32%{ transform:scale(1) rotate(0deg); }
+    75%{ transform:scale(1) rotate(0); opacity:1; }
+    100%{ transform:scale(0.9) translateY(-24px); opacity:0; }
+  }
+  .confetti{
+    position:fixed; z-index:59; pointer-events:none; font-size:1.3rem;
+    animation: fall 1300ms ease-in forwards;
+  }
+  @keyframes fall{
+    0%{ transform:translateY(-10vh) rotate(0deg); opacity:1; }
+    100%{ transform:translateY(105vh) rotate(540deg); opacity:0.15; }
+  }
+
+  /* toast for achievements */
+  #toasts{ position:fixed; z-index:70; left:0; right:0; top:10px; display:flex; flex-direction:column; align-items:center; gap:8px; pointer-events:none; }
+  .toast{
+    background: var(--board); color: var(--chalk);
+    border:3px solid var(--gold); border-radius:16px;
+    padding:10px 16px; font-weight:800; font-size:0.92rem;
+    box-shadow:0 8px 22px rgba(0,0,0,0.25);
+    display:flex; align-items:center; gap:9px; max-width:92vw;
+    animation: toastIn 300ms ease-out, toastOut 400ms ease-in 2.6s forwards;
+  }
+  .toast .tem{ font-size:1.6rem; }
+  .toast small{ display:block; font-weight:600; opacity:0.85; font-size:0.76rem; }
+  @keyframes toastIn{ from{ transform:translateY(-30px); opacity:0; } to{ transform:none; opacity:1; } }
+  @keyframes toastOut{ to{ transform:translateY(-30px); opacity:0; } }
+
+  /* ============ MODAL ============ */
+  #modal{ position:fixed; inset:0; z-index:80; display:none; align-items:center; justify-content:center; padding:20px;
+    background:rgba(28,51,38,0.55); }
+  #modal.on{ display:flex; }
+  .modal-card{
+    background:var(--card); border:4px solid var(--board); border-radius:20px;
+    padding:22px 18px; max-width:380px; width:100%; text-align:center;
+  }
+  .modal-card h3{ margin:0 0 6px; font-size:1.15rem; }
+  .modal-card p{ margin:0 0 16px; color:var(--ink-soft); font-weight:600; font-size:0.92rem; }
+
+  /* ============ ACHIEVEMENTS ============ */
+  .ach-grid{ display:grid; grid-template-columns:repeat(auto-fill,minmax(150px,1fr)); gap:10px; }
+  .ach{
+    background:var(--card); border:3px solid var(--paper-line); border-radius:16px;
+    padding:12px 11px; text-align:center; position:relative;
+  }
+  .ach.got{ border-color:var(--gold); background:linear-gradient(180deg,#FFF9E6,#FFFBF1); }
+  .ach .ai{ font-size:2.1rem; line-height:1; filter:grayscale(1) opacity(0.35); }
+  .ach.got .ai{ filter:none; }
+  .ach b{ display:block; font-size:0.86rem; margin:5px 0 2px; }
+  .ach small{ display:block; font-size:0.72rem; color:var(--ink-soft); font-weight:600; line-height:1.35; }
+  .ach-bar{ height:7px; background:var(--paper-line); border-radius:99px; margin-top:8px; overflow:hidden; }
+  .ach-bar i{ display:block; height:100%; background:var(--gold); border-radius:99px; }
+  .ach-pct{ font-size:0.68rem; font-weight:800; color:var(--ink-soft); margin-top:3px; font-variant-numeric:tabular-nums; }
+  .ach .ribbon{ position:absolute; top:-9px; right:-6px; font-size:1.1rem; }
+
+  /* ============ SETTINGS ============ */
+  .set-group{
+    background:var(--card); border:3px solid var(--wood-dark); border-radius:18px;
+    padding:15px; margin-bottom:13px;
+  }
+  .set-group > h3{ margin:0 0 12px; font-size:1rem; display:flex; align-items:center; gap:7px; }
+  .set-row{ margin-bottom:14px; }
+  .set-row:last-child{ margin-bottom:0; }
+  .set-row label{ display:block; font-weight:800; font-size:0.87rem; margin-bottom:6px; }
+  .set-row .desc{ font-size:0.76rem; color:var(--ink-soft); font-weight:600; margin:-3px 0 7px; line-height:1.4; }
+  input[type=range]{ width:100%; accent-color: var(--board); height:26px; }
+  select, input[type=text]{
+    width:100%; padding:10px 11px; border-radius:11px;
+    border:2px solid var(--wood-dark); background:#fff; color:var(--ink);
+    font-family:inherit; font-weight:700; font-size:0.92rem;
+  }
+  .seg{ display:grid; grid-template-columns:repeat(3,1fr); gap:7px; }
+  .seg button{
+    padding:11px 5px; border-radius:12px; border:2px solid var(--wood-dark);
+    background:#fff; font-weight:800; cursor:pointer; font-size:0.85rem; color:var(--ink);
+    display:flex; flex-direction:column; align-items:center; gap:2px;
+  }
+  .seg button .se{ font-size:1.15rem; }
+  .seg button.on{ background:var(--board); color:var(--chalk); border-color:var(--board); }
+  .switch-row{ display:flex; align-items:center; justify-content:space-between; gap:12px; }
+  .switch{
+    width:56px; height:32px; border-radius:99px; border:2px solid var(--wood-dark);
+    background:#fff; position:relative; cursor:pointer; flex-shrink:0; padding:0;
+  }
+  .switch i{
+    position:absolute; top:2px; left:2px; width:24px; height:24px; border-radius:50%;
+    background:var(--wood-dark); transition:left .15s ease; display:block;
+  }
+  .switch.on{ background:var(--good); border-color:var(--good-dark); }
+  .switch.on i{ left:26px; background:#fff; }
+  .rangeval{ font-weight:800; font-variant-numeric:tabular-nums; color:var(--ink-soft); font-size:0.82rem; }
+
+  footer.credit{ text-align:center; color:var(--ink-soft); font-size:0.75rem; margin-top:22px; opacity:0.8; line-height:1.55; }
+
+  /* completion */
+  .complete{ text-align:center; padding:26px 18px; }
+  .complete .big-emoji{ font-size:4rem; }
+  .stars-earned{ font-size:2.1rem; letter-spacing:7px; margin:8px 0 4px; }
+  .diploma{
+    background:var(--card); border:5px double var(--board); border-radius:18px;
+    padding:28px 20px; text-align:center;
+  }
+  .diploma h2{ color:var(--board); font-size:1.5rem; margin:6px 0 4px; }
+
+  @media (prefers-reduced-motion: reduce){
+    .option-btn.no, .tile-btn.no{ animation:none; }
+    .praise-word{ animation:none; }
+    .confetti{ display:none; }
+    .toast{ animation:none; }
+  }
+</style>
+
+<div id="app"></div>
+<div id="praise" aria-hidden="true"></div>
+<div id="toasts" aria-live="polite"></div>
+<div id="modal" role="dialog" aria-modal="true"></div>
+<script>
+/* ==========================================================
+   SÍLABAS MÁGICAS — datos del silabario
+   Estructura de lección:
+   { id, chip, title, syl:[sílabas], w:[[palabra, emoji, [sílabas]]], s:[[frase con ___, respuesta]] }
+   ========================================================== */
+var STAGES = [
+  {
+    id:'e1', name:'Primeros sonidos', emoji:'🐣', accent:'--e1', soft:'--e1s',
+    blurb:'Vocales y las consonantes más suaves',
+    lessons:[
+      { id:'voc', chip:'a e i', title:'Las vocales', syl:['a','e','i','o','u'],
+        w:[['oso','🐻',['o','so']],['uva','🍇',['u','va']],['ave','🐦',['a','ve']]],
+        s:[['El ___ come miel del panal.','oso'],['Me como una ___ morada.','uva'],['El ___ vuela por el cielo.','ave']] },
+      { id:'m', chip:'M', title:'La letra M', syl:['ma','me','mi','mo','mu'],
+        w:[['mamá','👩',['ma','má']],['mesa','🪑',['me','sa']],['mono','🐒',['mo','no']]],
+        s:[['Mi ___ me da un abrazo.','mamá'],['Pongo el plato en la ___.','mesa'],['El ___ come un plátano.','mono']] },
+      { id:'p', chip:'P', title:'La letra P', syl:['pa','pe','pi','po','pu'],
+        w:[['papá','👨',['pa','pá']],['pato','🦆',['pa','to']],['pino','🌲',['pi','no']]],
+        s:[['Mi ___ maneja el auto.','papá'],['El ___ nada en la laguna.','pato'],['El ___ es un árbol muy alto.','pino']] },
+      { id:'s', chip:'S', title:'La letra S', syl:['sa','se','si','so','su'],
+        w:[['sopa','🍲',['so','pa']],['sapo','🐸',['sa','po']],['oso','🐻',['o','so']]],
+        s:[['Como ___ bien caliente.','sopa'],['El ___ salta en el charco.','sapo'],['El ___ duerme en la cueva.','oso']] },
+      { id:'l', chip:'L', title:'La letra L', syl:['la','le','li','lo','lu'],
+        w:[['luna','🌙',['lu','na']],['lata','🥫',['la','ta']],['pelo','💇',['pe','lo']]],
+        s:[['La ___ brilla de noche.','luna'],['Boto la ___ al basurero.','lata'],['Me peino el ___ cada mañana.','pelo']] },
+      { id:'t', chip:'T', title:'La letra T', syl:['ta','te','ti','to','tu'],
+        w:[['taza','☕',['ta','za']],['tomate','🍅',['to','ma','te']],['pato','🦆',['pa','to']]],
+        s:[['Tomo leche en mi ___.','taza'],['El ___ es rojo y jugoso.','tomate'],['El ___ hace cuac cuac.','pato']] },
+      { id:'n', chip:'N', title:'La letra N', syl:['na','ne','ni','no','nu'],
+        w:[['nube','☁️',['nu','be']],['nido','🪺',['ni','do']],['mano','✋',['ma','no']]],
+        s:[['La ___ es blanca y esponjosa.','nube'],['El pájaro hizo su ___.','nido'],['Levanto la ___ para saludar.','mano']] }
+    ]
+  },
+  {
+    id:'e2', name:'Sonidos que crecen', emoji:'🌱', accent:'--e2', soft:'--e2s',
+    blurb:'D, F, B, V, C fuerte y las dos erres',
+    lessons:[
+      { id:'d', chip:'D', title:'La letra D', syl:['da','de','di','do','du'],
+        w:[['dedo','👆',['de','do']],['dado','🎲',['da','do']],['nido','🪺',['ni','do']]],
+        s:[['Señalo con mi ___.','dedo'],['Tiro el ___ para jugar.','dado'],['Los huevos están en el ___.','nido']] },
+      { id:'f', chip:'F', title:'La letra F', syl:['fa','fe','fi','fo','fu'],
+        w:[['foca','🦭',['fo','ca']],['sofá','🛋️',['so','fá']],['café','☕',['ca','fé']]],
+        s:[['La ___ nada y juega en el mar.','foca'],['Me siento en el ___ a leer.','sofá'],['Mi papá toma ___ en la mañana.','café']] },
+      { id:'b', chip:'B', title:'La letra B', syl:['ba','be','bi','bo','bu'],
+        w:[['bebé','👶',['be','bé']],['bota','👢',['bo','ta']],['bote','🚤',['bo','te']]],
+        s:[['El ___ toma su mamadera.','bebé'],['Me pongo la ___ para la lluvia.','bota'],['El ___ flota en el río.','bote']] },
+      { id:'v', chip:'V', title:'La letra V', syl:['va','ve','vi','vo','vu'],
+        w:[['vaca','🐄',['va','ca']],['vela','🕯️',['ve','la']],['uva','🍇',['u','va']]],
+        s:[['La ___ nos da leche.','vaca'],['Encendemos la ___ en la torta.','vela'],['La ___ es pequeña y dulce.','uva']] },
+      { id:'cf', chip:'ca co', title:'C fuerte y QU', syl:['ca','co','cu','que','qui'],
+        w:[['casa','🏠',['ca','sa']],['copa','🏆',['co','pa']],['queso','🧀',['que','so']]],
+        s:[['Vivo en una ___ bonita.','casa'],['Ganamos la ___ del torneo.','copa'],['El ratón se comió el ___.','queso']] },
+      { id:'r', chip:'r', title:'R suave', syl:['ra','re','ri','ro','ru'],
+        w:[['loro','🦜',['lo','ro']],['pera','🍐',['pe','ra']],['toro','🐂',['to','ro']]],
+        s:[['El ___ sabe decir palabras.','loro'],['Comí una ___ dulce y jugosa.','pera'],['El ___ tiene cuernos grandes.','toro']] },
+      { id:'rr', chip:'rr', title:'RR fuerte', syl:['rra','rre','rri','rro','rru'],
+        w:[['burro','🐴',['bu','rro']],['perro','🐶',['pe','rro']],['carro','🚗',['ca','rro']]],
+        s:[['El ___ ladra cuando llega alguien.','perro'],['Mi papá maneja el ___.','carro'],['El ___ carga la leña.','burro']] }
+    ]
+  },
+  {
+    id:'e3', name:'Sonidos fuertes', emoji:'🔥', accent:'--e3', soft:'--e3s',
+    blurb:'J, G, Ñ, LL, CH y la Z con C suave',
+    lessons:[
+      { id:'j', chip:'J', title:'La letra J', syl:['ja','je','ji','jo','ju'],
+        w:[['jirafa','🦒',['ji','ra','fa']],['jabón','🧼',['ja','bón']],['ojo','👁️',['o','jo']]],
+        s:[['La ___ tiene el cuello largo.','jirafa'],['Me lavo las manos con ___.','jabón'],['Cierro un ___ para guiñar.','ojo']] },
+      { id:'g', chip:'G', title:'G fuerte y GUE GUI', syl:['ga','go','gu','gue','gui'],
+        w:[['gato','🐱',['ga','to']],['gorro','🧢',['go','rro']],['guitarra','🎸',['gui','ta','rra']]],
+        s:[['El ___ dice miau.','gato'],['Uso ___ cuando hace frío.','gorro'],['Toco la ___ con mis dedos.','guitarra']] },
+      { id:'nn', chip:'Ñ', title:'La letra Ñ', syl:['ña','ñe','ñi','ño','ñu'],
+        w:[['piña','🍍',['pi','ña']],['niño','🧒',['ni','ño']],['araña','🕷️',['a','ra','ña']]],
+        s:[['La ___ es dulce y amarilla.','piña'],['El ___ juega en la plaza.','niño'],['La ___ teje una tela.','araña']] },
+      { id:'ll', chip:'LL', title:'La letra LL', syl:['lla','lle','lli','llo','llu'],
+        w:[['llave','🔑',['lla','ve']],['pollo','🐔',['po','llo']],['silla','🪑',['si','lla']]],
+        s:[['Abro la puerta con la ___.','llave'],['Cenamos ___ con arroz.','pollo'],['Me siento en la ___.','silla']] },
+      { id:'ch', chip:'CH', title:'La letra CH', syl:['cha','che','chi','cho','chu'],
+        w:[['leche','🥛',['le','che']],['coche','🚗',['co','che']],['mochila','🎒',['mo','chi','la']]],
+        s:[['Tomo ___ en el desayuno.','leche'],['El ___ tiene cuatro ruedas.','coche'],['Llevo los libros en la ___.','mochila']] },
+      { id:'zc', chip:'Z C', title:'Z y C suave', syl:['za','ce','ci','zo','zu'],
+        w:[['zapato','👟',['za','pa','to']],['cebolla','🧅',['ce','bo','lla']],['zorro','🦊',['zo','rro']]],
+        s:[['Me pongo el ___ para salir.','zapato'],['Lloro cuando corto la ___.','cebolla'],['El ___ es astuto y vive en el bosque.','zorro']] }
+    ]
+  },
+  {
+    id:'e4', name:'Letras especiales', emoji:'🔮', accent:'--e4', soft:'--e4s',
+    blurb:'H muda, Y, K, W y X',
+    lessons:[
+      { id:'h', chip:'H', title:'La H muda', syl:['ha','he','hi','ho','hu'],
+        w:[['hoja','🍃',['ho','ja']],['hilo','🧵',['hi','lo']],['huevo','🥚',['hue','vo']]],
+        s:[['La ___ cae del árbol.','hoja'],['Coso el botón con ___.','hilo'],['Como un ___ frito.','huevo']] },
+      { id:'y', chip:'Y', title:'La letra Y', syl:['ya','ye','yi','yo','yu'],
+        w:[['yoyo','🪀',['yo','yo']],['payaso','🤡',['pa','ya','so']],['rayo','⚡',['ra','yo']]],
+        s:[['Juego con mi ___.','yoyo'],['El ___ nos hace reír.','payaso'],['El ___ ilumina el cielo.','rayo']] },
+      { id:'kw', chip:'K W', title:'La K y la W', syl:['ka','ke','ki','wa','wi'],
+        w:[['kiwi','🥝',['ki','wi']],['koala','🐨',['ko','a','la']],['wifi','📶',['wi','fi']]],
+        s:[['El ___ es verde por dentro.','kiwi'],['El ___ duerme en el árbol.','koala'],['Conecto la tablet al ___.','wifi']] },
+      { id:'x', chip:'X', title:'La letra X', syl:['xa','xe','xi','xo','xu'],
+        w:[['taxi','🚕',['ta','xi']],['boxeo','🥊',['bo','xe','o']],['saxofón','🎷',['sa','xo','fón']]],
+        s:[['Tomo un ___ para ir al centro.','taxi'],['El ___ se practica con guantes.','boxeo'],['El ___ suena muy lindo.','saxofón']] }
+    ]
+  },
+  {
+    id:'e5', name:'Sílabas trabadas', emoji:'🏔️', accent:'--e5', soft:'--e5s',
+    blurb:'Dos consonantes juntas y los diptongos',
+    lessons:[
+      { id:'bl', chip:'bl br', title:'BL y BR', syl:['bla','blo','blu','bra','bro'],
+        w:[['blusa','👚',['blu','sa']],['brazo','💪',['bra','zo']],['libro','📚',['li','bro']]],
+        s:[['Mi mamá usa una ___ nueva.','blusa'],['Levanto el ___ en la clase.','brazo'],['Leo un ___ de cuentos.','libro']] },
+      { id:'cl', chip:'cl cr', title:'CL y CR', syl:['cla','clo','clu','cre','cru'],
+        w:[['clavo','🔩',['cla','vo']],['crema','🍦',['cre','ma']],['bicicleta','🚲',['bi','ci','cle','ta']]],
+        s:[['Golpeo el ___ con el martillo.','clavo'],['Me echo ___ en las manos.','crema'],['Ando en ___ por el parque.','bicicleta']] },
+      { id:'fl', chip:'fl fr', title:'FL y FR', syl:['fla','flo','flu','fre','fru'],
+        w:[['flor','🌸',['flor']],['fresa','🍓',['fre','sa']],['fruta','🍎',['fru','ta']]],
+        s:[['La ___ huele muy rico.','flor'],['La ___ es roja y dulce.','fresa'],['Como ___ en el recreo.','fruta']] },
+      { id:'gl', chip:'gl gr', title:'GL y GR', syl:['gla','glo','gra','gre','gri'],
+        w:[['globo','🎈',['glo','bo']],['tigre','🐯',['ti','gre']],['regla','📏',['re','gla']]],
+        s:[['El ___ vuela por el aire.','globo'],['El ___ tiene rayas negras.','tigre'],['Mido la línea con la ___.','regla']] },
+      { id:'pl', chip:'pl pr', title:'PL y PR', syl:['pla','ple','plu','pre','pro'],
+        w:[['plato','🍽️',['pla','to']],['pluma','🪶',['plu','ma']],['premio','🏅',['pre','mio']]],
+        s:[['Sirvo la comida en el ___.','plato'],['La ___ del ave es suave.','pluma'],['Gané un ___ en la carrera.','premio']] },
+      { id:'tr', chip:'tr dr', title:'TR y DR', syl:['tra','tre','tri','dra','dro'],
+        w:[['tren','🚂',['tren']],['trigo','🌾',['tri','go']],['piedra','🪨',['pie','dra']]],
+        s:[['El ___ va por los rieles.','tren'],['El pan se hace con ___.','trigo'],['Me tropiezo con una ___.','piedra']] },
+      { id:'dip1', chip:'au ai', title:'Diptongos AU, AI, EI', syl:['au','ai','ei','oi','eu'],
+        w:[['auto','🚙',['au','to']],['aire','🌬️',['ai','re']],['reina','👸',['rei','na']]],
+        s:[['El ___ tiene cuatro ruedas.','auto'],['Respiro ___ fresco en el cerro.','aire'],['La ___ lleva una corona.','reina']] },
+      { id:'dip2', chip:'ue ie', title:'Diptongos UE, IE, UA', syl:['ua','ue','ie','io','ia'],
+        w:[['fuego','🔥',['fue','go']],['diente','🦷',['dien','te']],['puente','🌉',['puen','te']]],
+        s:[['El ___ calienta la sopa.','fuego'],['Se me cayó un ___.','diente'],['Cruzamos el ___ del río.','puente']] }
+    ]
+  }
+];
+
+/* ---------- Logros ---------- */
+var ACHIEVEMENTS = [
+  { id:'first',    icon:'🌱', name:'Primer paso',      desc:'Completa tu primera lección',       stat:'lessons',   goal:1 },
+  { id:'five',     icon:'📗', name:'Aprendiz',          desc:'Completa 5 lecciones',              stat:'lessons',   goal:5 },
+  { id:'ten',      icon:'⛵', name:'Explorador',        desc:'Completa 10 lecciones',             stat:'lessons',   goal:10 },
+  { id:'twenty',   icon:'🎓', name:'Casi maestro',      desc:'Completa 20 lecciones',             stat:'lessons',   goal:20 },
+  { id:'allles',   icon:'👑', name:'Rey del silabario', desc:'Completa las 32 lecciones',         stat:'lessons',   goal:32 },
+  { id:'w25',      icon:'🧩', name:'Armapalabras',      desc:'Arma 25 palabras',                  stat:'words',     goal:25 },
+  { id:'w100',     icon:'🏗️', name:'Constructor',       desc:'Arma 100 palabras',                 stat:'words',     goal:100 },
+  { id:'ear50',    icon:'👂', name:'Oído fino',         desc:'Acierta 50 sílabas escuchando',     stat:'syllables', goal:50 },
+  { id:'ear200',   icon:'✨', name:'Oído experto',      desc:'Acierta 200 sílabas escuchando',    stat:'syllables', goal:200 },
+  { id:'sent30',   icon:'📖', name:'Lector de frases',  desc:'Completa 30 frases',                stat:'sentences', goal:30 },
+  { id:'perfect1', icon:'💯', name:'Sin un error',      desc:'Termina 1 lección perfecta',        stat:'perfects',  goal:1 },
+  { id:'perfect10',icon:'🏆', name:'Impecable',         desc:'Termina 10 lecciones perfectas',    stat:'perfects',  goal:10 },
+  { id:'streak10', icon:'🔥', name:'En racha',          desc:'Encadena 10 aciertos seguidos',     stat:'bestStreak',goal:10 },
+  { id:'streak25', icon:'🚀', name:'Imparable',         desc:'Encadena 25 aciertos seguidos',     stat:'bestStreak',goal:25 },
+  { id:'games10',  icon:'🎮', name:'Jugador',           desc:'Juega 10 partidas',                 stat:'games',     goal:10 },
+  { id:'games40',  icon:'🕹️', name:'Veterano',          desc:'Juega 40 partidas',                 stat:'games',     goal:40 },
+  { id:'days5',    icon:'📅', name:'Constante',         desc:'Juega en 5 días distintos',         stat:'days',      goal:5 },
+  { id:'stars50',  icon:'⭐', name:'Estrellado',        desc:'Consigue 50 estrellas',             stat:'stars',     goal:50 },
+  { id:'stars90',  icon:'🌟', name:'Coleccionista',     desc:'Consigue 90 estrellas',             stat:'stars',     goal:90 }
+];
+
+var PRAISE = ['¡Muy bien hecho!','¡Excelente!','¡Genial!','¡Perfecto!','¡Lo lograste!','¡Increíble!','¡Súper!','¡Buenísimo!','¡Bravo!','¡Qué crack!'];
+var MISSES = ['¡Casi lo logras!','Casi casi…','Inténtalo otra vez','Escucha de nuevo','¡Tú puedes!','Uy, casi'];
+</script>
+<script>
+(function(){
+  "use strict";
+
+  var KEY = 'silabas-magicas-v2';
+
+  /* ================= flatten data ================= */
+  var LESSONS = [];
+  STAGES.forEach(function(st, si){
+    st.lessons.forEach(function(ls, li){
+      ls.stageIdx = si; ls.idxInStage = li; ls.globalIdx = LESSONS.length;
+      ls.accent = st.accent; ls.soft = st.soft; ls.stageEmoji = st.emoji; ls.stageName = st.name;
+      LESSONS.push(ls);
+    });
+  });
+  var TOTAL_LESSONS = LESSONS.length;
+  var MAX_STARS = TOTAL_LESSONS * 3;
+
+  var SYL_POOL = [];
+  var WORD_POOL = [];
+  LESSONS.forEach(function(l){
+    l.syl.forEach(function(s){ if(SYL_POOL.indexOf(s) === -1) SYL_POOL.push(s); });
+    l.w.forEach(function(w){ if(WORD_POOL.map(function(x){return x[0];}).indexOf(w[0]) === -1) WORD_POOL.push(w); });
+  });
+
+  function lessonById(id){ for(var i=0;i<LESSONS.length;i++){ if(LESSONS[i].id===id) return LESSONS[i]; } return null; }
+
+  /* ================= state ================= */
+  function freshState(){
+    return {
+      v: 2,
+      name: 'Benjamín',
+      lessons: {},
+      stats: { lessons:0, words:0, syllables:0, sentences:0, perfects:0, bestStreak:0, games:0, days:0, dayList:[] },
+      achievements: [],
+      settings: {
+        voiceURI:'', rate:0.85, pitch:1.05,
+        sfx:true, voiceOn:true, animations:true,
+        difficulty:'normal', unlockAll:false
+      }
+    };
+  }
+  function load(){
+    try{
+      var raw = localStorage.getItem(KEY);
+      if(raw){
+        var p = JSON.parse(raw);
+        if(p && p.v === 2 && p.stats && p.settings){
+          var d = freshState();
+          for(var k in d.settings){ if(!(k in p.settings)) p.settings[k] = d.settings[k]; }
+          for(var k2 in d.stats){ if(!(k2 in p.stats)) p.stats[k2] = d.stats[k2]; }
+          return p;
+        }
+      }
+    }catch(e){}
+    return freshState();
+  }
+  function save(){ try{ localStorage.setItem(KEY, JSON.stringify(S)); }catch(e){} }
+  var S = load();
+
+  function markToday(){
+    try{
+      var d = new Date();
+      var key = d.getFullYear()+'-'+(d.getMonth()+1)+'-'+d.getDate();
+      if(S.stats.dayList.indexOf(key) === -1){
+        S.stats.dayList.push(key);
+        S.stats.days = S.stats.dayList.length;
+        save();
+      }
+    }catch(e){}
+  }
+  markToday();
+
+  function totalStars(){
+    var t = 0;
+    for(var k in S.lessons){ if(Object.prototype.hasOwnProperty.call(S.lessons,k)) t += (S.lessons[k].stars||0); }
+    return t;
+  }
+  function lessonsCompleted(){
+    var c = 0;
+    for(var k in S.lessons){ if(S.lessons[k] && S.lessons[k].stars > 0) c++; }
+    return c;
+  }
+  function isUnlocked(lesson){
+    if(S.settings.unlockAll) return true;
+    if(lesson.globalIdx === 0) return true;
+    var prev = LESSONS[lesson.globalIdx - 1];
+    return !!(S.lessons[prev.id] && S.lessons[prev.id].stars > 0);
+  }
+  function nextLesson(){
+    for(var i=0;i<LESSONS.length;i++){
+      var l = LESSONS[i];
+      if(!(S.lessons[l.id] && S.lessons[l.id].stars > 0)) return l;
+    }
+    return LESSONS[0];
+  }
+
+  /* ================= audio ================= */
+  var actx = null;
+  function ensureAudio(){
+    if(!S.settings.sfx) return;
+    try{
+      if(!actx) actx = new (window.AudioContext || window.webkitAudioContext)();
+      if(actx.state === 'suspended') actx.resume();
+    }catch(e){ actx = null; }
+  }
+  function tone(f, at, dur, type, g0){
+    if(!actx || !S.settings.sfx) return;
+    try{
+      var o = actx.createOscillator(), g = actx.createGain();
+      o.type = type || 'sine'; o.frequency.value = f;
+      o.connect(g); g.connect(actx.destination);
+      var t = actx.currentTime + at;
+      g.gain.setValueAtTime(g0 || 0.14, t);
+      g.gain.exponentialRampToValueAtTime(0.001, t + dur);
+      o.start(t); o.stop(t + dur + 0.03);
+    }catch(e){}
+  }
+  function sfxOk(){ ensureAudio(); tone(523.25,0,.11,'sine',.15); tone(659.25,.09,.11,'sine',.15); tone(783.99,.18,.18,'sine',.15); }
+  function sfxNo(){ ensureAudio(); tone(196,0,.26,'sawtooth',.07); }
+  function sfxTap(){ ensureAudio(); tone(880,0,.06,'triangle',.07); }
+  function sfxWin(){ ensureAudio(); tone(523.25,0,.11,'sine',.14); tone(659.25,.11,.11,'sine',.14); tone(783.99,.22,.11,'sine',.14); tone(1046.5,.33,.3,'sine',.16); }
+  function sfxTrophy(){ ensureAudio(); tone(659.25,0,.1,'sine',.13); tone(880,.1,.1,'sine',.13); tone(1174.7,.2,.28,'sine',.15); }
+
+  /* ================= speech ================= */
+  var voices = [];
+  function refreshVoices(){
+    try{ voices = window.speechSynthesis.getVoices() || []; }catch(e){ voices = []; }
+  }
+  if('speechSynthesis' in window){
+    refreshVoices();
+    try{ window.speechSynthesis.onvoiceschanged = function(){ refreshVoices(); if(screen==='settings') render(); }; }catch(e){}
+  }
+  function esVoices(){
+    return voices.filter(function(v){ return v.lang && /^es/i.test(v.lang); });
+  }
+  function pickVoice(){
+    var list = esVoices();
+    if(S.settings.voiceURI){
+      for(var i=0;i<voices.length;i++){ if(voices[i].voiceURI === S.settings.voiceURI) return voices[i]; }
+    }
+    return list.length ? list[0] : null;
+  }
+  function say(text, opts){
+    if(!S.settings.voiceOn) return;
+    try{
+      if(!('speechSynthesis' in window)) return;
+      window.speechSynthesis.cancel();
+      var u = new SpeechSynthesisUtterance(text);
+      u.lang = 'es-ES';
+      u.rate = Math.max(0.4, Math.min(1.6, (opts && opts.rate) || S.settings.rate));
+      u.pitch = Math.max(0.5, Math.min(2, S.settings.pitch));
+      var v = pickVoice(); if(v) u.voice = v;
+      window.speechSynthesis.speak(u);
+    }catch(e){}
+  }
+
+  /* ================= helpers ================= */
+  function shuffle(a){
+    var b = a.slice();
+    for(var i=b.length-1;i>0;i--){ var j=Math.floor(Math.random()*(i+1)); var t=b[i]; b[i]=b[j]; b[j]=t; }
+    return b;
+  }
+  function esc(s){
+    return String(s).replace(/[&<>"']/g, function(c){
+      return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c];
+    });
+  }
+  function pick(arr){ return arr[Math.floor(Math.random()*arr.length)]; }
+  function starStr(n, max){
+    max = max || 3; var s='';
+    for(var i=0;i<max;i++) s += (i<n ? '⭐' : '☆');
+    return s;
+  }
+  function optionCount(){
+    var d = S.settings.difficulty;
+    return d === 'facil' ? 2 : (d === 'dificil' ? 4 : 3);
+  }
+  function cssVar(name){
+    return getComputedStyle(document.documentElement).getPropertyValue(name).trim();
+  }
+  function accVars(lesson){
+    return 'style="--acc:'+cssVar(lesson.accent)+'; --accs:'+cssVar(lesson.soft)+';"';
+  }
+  function accVarsStage(st){
+    return 'style="--acc:'+cssVar(st.accent)+'; --accs:'+cssVar(st.soft)+';"';
+  }
+
+  /* ================= overlays ================= */
+  var praiseEl = document.getElementById('praise');
+  var toastEl = document.getElementById('toasts');
+  var modalEl = document.getElementById('modal');
+
+  function showPraise(text, miss){
+    if(!S.settings.animations){ return; }
+    praiseEl.innerHTML = '<div class="praise-word'+(miss?' miss':'')+'">'+esc(text)+'</div>';
+    setTimeout(function(){ praiseEl.innerHTML = ''; }, 950);
+    if(!miss) confetti(14);
+  }
+  function confetti(n){
+    if(!S.settings.animations) return;
+    var chars = ['⭐','✨','🎉','🌟','🎊','💫'];
+    for(var i=0;i<n;i++){
+      (function(i){
+        var s = document.createElement('span');
+        s.className = 'confetti';
+        s.textContent = chars[i % chars.length];
+        s.style.left = (Math.random()*94 + 3) + 'vw';
+        s.style.top = '0';
+        s.style.animationDelay = (Math.random()*250) + 'ms';
+        document.body.appendChild(s);
+        setTimeout(function(){ if(s.parentNode) s.parentNode.removeChild(s); }, 1700);
+      })(i);
+    }
+  }
+  function toast(icon, title, sub){
+    var d = document.createElement('div');
+    d.className = 'toast';
+    d.innerHTML = '<span class="tem">'+icon+'</span><span>'+esc(title)+'<small>'+esc(sub||'')+'</small></span>';
+    toastEl.appendChild(d);
+    setTimeout(function(){ if(d.parentNode) d.parentNode.removeChild(d); }, 3200);
+  }
+
+  var modalActions = {};
+  function showModal(cfg){
+    modalActions = {};
+    var btns = cfg.buttons.map(function(b, i){
+      modalActions['m'+i] = b.onClick;
+      return '<button class="btn '+(b.cls||'')+'" data-modal="m'+i+'">'+esc(b.label)+'</button>';
+    }).join('');
+    modalEl.innerHTML = '<div class="modal-card">' +
+      '<div style="font-size:2.4rem;line-height:1;">'+(cfg.icon||'❓')+'</div>' +
+      '<h3>'+esc(cfg.title)+'</h3>' +
+      '<p>'+esc(cfg.text||'')+'</p>' +
+      (cfg.html || '') +
+      '<div class="actions-col">'+btns+'</div>' +
+    '</div>';
+    modalEl.classList.add('on');
+    if(cfg.focus){
+      var f = modalEl.querySelector(cfg.focus);
+      if(f){ f.focus(); if(f.select) f.select(); }
+    }
+  }
+  function closeModal(){ modalEl.classList.remove('on'); modalEl.innerHTML=''; modalActions = {}; }
+  modalEl.addEventListener('click', function(e){
+    if(e.target === modalEl){ closeModal(); return; }
+    var copyBtn = e.target.closest('[data-copy]');
+    if(copyBtn){
+      var ta = modalEl.querySelector('#codeArea');
+      if(ta){
+        ta.select();
+        var done = false;
+        try{ done = document.execCommand('copy'); }catch(err){}
+        if(navigator.clipboard && navigator.clipboard.writeText){
+          try{ navigator.clipboard.writeText(ta.value); done = true; }catch(err){}
+        }
+        copyBtn.textContent = done ? '✅ Copiado' : '⚠️ Copia manualmente';
+      }
+      return;
+    }
+    var b = e.target.closest('[data-modal]');
+    if(!b) return;
+    var fn = modalActions[b.getAttribute('data-modal')];
+    var field = modalEl.querySelector('#codeArea');
+    var val = field ? field.value : null;
+    closeModal();
+    if(fn) fn(val);
+  });
+
+  /* ================= backup code (multi-dispositivo) ================= */
+  function toCode(){
+    try{
+      var payload = { n:S.name, l:S.lessons, s:S.stats, a:S.achievements };
+      var json = JSON.stringify(payload);
+      var b64 = btoa(unescape(encodeURIComponent(json)));
+      return 'SM1-' + b64;
+    }catch(e){ return ''; }
+  }
+  function fromCode(code){
+    try{
+      var raw = String(code||'').trim().replace(/\s+/g,'');
+      if(raw.indexOf('SM1-') !== 0) return null;
+      var json = decodeURIComponent(escape(atob(raw.slice(4))));
+      var p = JSON.parse(json);
+      if(!p || typeof p !== 'object' || !p.l || !p.s) return null;
+      return p;
+    }catch(e){ return null; }
+  }
+  function applyCode(p){
+    // fusiona: se queda con lo mejor de cada lado
+    Object.keys(p.l || {}).forEach(function(k){
+      var incoming = p.l[k] || {};
+      var mine = S.lessons[k] || {stars:0, plays:0};
+      S.lessons[k] = {
+        stars: Math.max(mine.stars||0, incoming.stars||0),
+        plays: Math.max(mine.plays||0, incoming.plays||0)
+      };
+    });
+    ['words','syllables','sentences','perfects','bestStreak','games'].forEach(function(k){
+      S.stats[k] = Math.max(S.stats[k]||0, (p.s && p.s[k]) || 0);
+    });
+    if(p.s && p.s.dayList){
+      p.s.dayList.forEach(function(d){ if(S.stats.dayList.indexOf(d) === -1) S.stats.dayList.push(d); });
+      S.stats.days = S.stats.dayList.length;
+    }
+    (p.a || []).forEach(function(id){ if(S.achievements.indexOf(id) === -1) S.achievements.push(id); });
+    if(p.n) S.name = p.n;
+    S.stats.lessons = lessonsCompleted();
+    S.stats.stars = totalStars();
+    save();
+  }
+
+  /* ================= achievements ================= */
+  function statValue(name){
+    if(name === 'lessons') return lessonsCompleted();
+    if(name === 'stars') return totalStars();
+    return S.stats[name] || 0;
+  }
+  function checkAchievements(){
+    var newly = [];
+    ACHIEVEMENTS.forEach(function(a){
+      if(S.achievements.indexOf(a.id) > -1) return;
+      if(statValue(a.stat) >= a.goal){ S.achievements.push(a.id); newly.push(a); }
+    });
+    if(newly.length){
+      save();
+      newly.forEach(function(a, i){
+        setTimeout(function(){
+          toast(a.icon, '¡Logro desbloqueado! ' + a.name, a.desc);
+          sfxTrophy();
+        }, 300 + i*700);
+      });
+    }
+    return newly;
+  }
+
+  /* ================= session ================= */
+  var screen = 'home';
+  var tab = 'play';
+  var openStage = null;
+  var G = null;      // active lesson session
+  var pendingSay = null;
+
+  function startLesson(id){
+    var l = lessonById(id);
+    if(!l) return;
+    G = { lessonId:id, part:0, round:0, mistakes:0, streakLocal:0, cache:{} };
+    screen = 'intro';
+    render();
+  }
+  function beginParts(){
+    G.part = 0; G.round = 0; G.cache = {};
+    S.stats.games = (S.stats.games||0) + 1;
+    save();
+    checkAchievements();
+    screen = 'game';
+    render();
+  }
+  function goHome(){ screen='home'; tab='play'; G=null; render(); }
+  function confirmExit(){
+    showModal({
+      icon:'🚪', title:'¿Salir de la lección?',
+      text:'Se perderá el avance de esta lección, pero tus estrellas y logros se mantienen.',
+      buttons:[
+        { label:'Seguir jugando', cls:'', onClick:function(){} },
+        { label:'Sí, salir al inicio', cls:'secondary', onClick:goHome }
+      ]
+    });
+  }
+
+  function nextPart(){
+    var l = lessonById(G.lessonId);
+    if(G.part < 2){
+      G.part += 1; G.round = 0; G.cache = {};
+      screen = 'game'; render();
+    } else {
+      var stars = G.mistakes === 0 ? 3 : (G.mistakes <= 3 ? 2 : 1);
+      var rec = S.lessons[l.id] || {stars:0, plays:0};
+      rec.plays = (rec.plays||0) + 1;
+      if(stars > rec.stars) rec.stars = stars;
+      S.lessons[l.id] = rec;
+      if(G.mistakes === 0) S.stats.perfects = (S.stats.perfects||0) + 1;
+      S.stats.lessons = lessonsCompleted();
+      S.stats.stars = totalStars();
+      save();
+      G.starsEarned = stars;
+      screen = 'done';
+      render();
+      sfxWin(); confetti(26);
+      checkAchievements();
+    }
+  }
+
+  function bumpStreak(ok){
+    if(ok){
+      G.streakLocal += 1;
+      if(G.streakLocal > (S.stats.bestStreak||0)) S.stats.bestStreak = G.streakLocal;
+    } else {
+      G.streakLocal = 0;
+    }
+  }
+
+  /* ================= rendering: chrome ================= */
+  function header(opts){
+    opts = opts || {};
+    return '<div class="board-header"><div class="bh-row">' +
+      '<div class="bh-left"><div>' +
+        '<h1 class="board-title">'+esc(opts.title || 'Sílabas Mágicas')+'</h1>' +
+        '<p class="board-sub">'+esc(opts.sub || ('La aventura de lectura de ' + S.name))+'</p>' +
+      '</div></div>' +
+      '<div class="hactions">' +
+        '<span class="hchip">⭐ '+totalStars()+'</span>' +
+        '<button class="icon-btn" data-a="toggle-voice" aria-label="Voz" title="Voz">'+(S.settings.voiceOn?'🔊':'🔇')+'</button>' +
+      '</div>' +
+    '</div></div>';
+  }
+
+  function tabbar(){
+    function t(id, icon, label){
+      return '<button data-a="tab" data-tab="'+id+'" class="'+(tab===id?'on':'')+'">' +
+        '<span class="ti">'+icon+'</span>'+label+'</button>';
+    }
+    return '<div class="tabbar">' + t('play','🎮','Jugar') + t('ach','🏆','Logros') + t('set','⚙️','Ajustes') + '</div>';
+  }
+
+  function navbar(lesson, stepInfo, opts){
+    opts = opts || {};
+    var steps = '';
+    if(stepInfo){
+      for(var i=0;i<3;i++){
+        steps += '<i class="'+(i<stepInfo ? 'done' : (i===stepInfo ? 'now' : ''))+'"></i>';
+      }
+    }
+    return '<div class="navbar">' +
+      '<div class="navbar-l">' +
+        '<button class="nav-btn" data-a="'+(opts.backAction||'back')+'">◀ Volver</button>' +
+        '<button class="nav-btn icon" data-a="home-confirm" title="Inicio">🏠</button>' +
+      '</div>' +
+      (stepInfo !== null && stepInfo !== undefined ? '<div class="steps">'+steps+'</div>' : '<span></span>') +
+      '<div class="navbar-r">' +
+        '<button class="nav-btn icon" data-a="tab" data-tab="set" title="Configuración">⚙️</button>' +
+      '</div>' +
+    '</div>';
+  }
+
+  /* ================= screen: home ================= */
+  function viewHome(){
+    var nl = nextLesson();
+    var done = lessonsCompleted();
+    var started = done > 0 || S.stats.games > 0;
+
+    var stagesHtml = STAGES.map(function(st, si){
+      var lessonsDone = st.lessons.filter(function(l){ return S.lessons[l.id] && S.lessons[l.id].stars>0; }).length;
+      var isOpen = (openStage === null ? (nl.stageIdx === si) : openStage === si);
+      var rows = st.lessons.map(function(l){
+        var rec = S.lessons[l.id];
+        var unlocked = isUnlocked(l);
+        var cls = 'lesson-row' + (unlocked ? '' : ' locked') + (rec && rec.stars>0 ? ' done' : '');
+        return '<button class="'+cls+'" data-a="'+(unlocked?'open-lesson':'locked')+'" data-id="'+l.id+'">' +
+          '<span class="lchip'+(l.chip.length>2?' sm':'')+'">'+esc(l.chip)+'</span>' +
+          '<span class="lrow-mid"><b>'+esc(l.title)+'</b><span>'+esc(l.syl.join(' · '))+'</span></span>' +
+          '<span class="lrow-stars">'+(unlocked ? starStr(rec?rec.stars:0) : '🔒')+'</span>' +
+        '</button>';
+      }).join('');
+      return '<div class="stage" '+accVarsStage(st)+'>' +
+        '<button class="stage-head" data-a="toggle-stage" data-si="'+si+'">' +
+          '<span class="sh-l"><span class="sh-em">'+st.emoji+'</span><span>' +
+            '<h3>'+esc(st.name)+'</h3>' +
+            '<span class="sh-sub">'+lessonsDone+' de '+st.lessons.length+' · '+esc(st.blurb)+'</span>' +
+          '</span></span>' +
+          '<span class="chev">'+(isOpen?'▲':'▼')+'</span>' +
+        '</button>' +
+        (isOpen ? '<div class="lesson-list">'+rows+'</div>' : '') +
+      '</div>';
+    }).join('');
+
+    return header() +
+      '<div class="hero">' +
+        '<div class="who">🦉</div>' +
+        '<h2>¡Hola, '+esc(S.name)+'!</h2>' +
+        '<p>'+(started ? 'Sigamos donde quedaste: <b>'+esc(nl.title)+'</b>' : 'Vamos a aprender a leer, sílaba por sílaba')+'</p>' +
+        '<div class="actions-col">' +
+          '<button class="btn big block" data-a="open-lesson" data-id="'+nl.id+'">'+(started?'▶ Continuar':'▶ Empezar a jugar')+'</button>' +
+          (started ? '<button class="btn secondary block" data-a="scroll-map">🗺️ Elegir otra lección</button>' : '') +
+        '</div>' +
+        '<div class="stat-strip">' +
+          '<div class="stat-box"><b>'+done+'/'+TOTAL_LESSONS+'</b><span>Lecciones</span></div>' +
+          '<div class="stat-box"><b>'+totalStars()+'</b><span>Estrellas</span></div>' +
+          '<div class="stat-box"><b>'+S.achievements.length+'/'+ACHIEVEMENTS.length+'</b><span>Logros</span></div>' +
+        '</div>' +
+      '</div>' +
+      '<div class="section-title" id="mapa"><h3>🗺️ Mapa de lecciones</h3><small>'+TOTAL_LESSONS+' lecciones · 5 etapas</small></div>' +
+      stagesHtml +
+      '<footer class="credit">Método fonético estructurado + silabario hispanoamericano.<br>El progreso se guarda en este dispositivo.</footer>' +
+      tabbar();
+  }
+
+  /* ================= screen: lesson intro ================= */
+  function viewIntro(){
+    var l = lessonById(G.lessonId);
+    var tiles = l.syl.map(function(s){
+      return '<button class="syll-tile" data-a="say" data-t="'+esc(s)+'">'+esc(s)+'</button>';
+    }).join('');
+    var words = l.w.map(function(w){
+      return '<button class="wp" data-a="say" data-t="'+esc(w[0])+'"><span>'+w[1]+'</span>'+esc(w[0])+'</button>';
+    }).join('');
+    var rec = S.lessons[l.id];
+    return header({ title: l.title, sub: l.stageEmoji + ' ' + l.stageName }) +
+      navbar(l, null, {backAction:'home'}) +
+      '<div class="mascot-bubble" '+accVars(l)+'>' +
+        '<span class="emoji">🦉</span>' +
+        '<p>Toca cada sílaba para escucharla. Cuando estés listo, ¡empezamos!</p>' +
+      '</div>' +
+      '<div class="silabario" '+accVars(l)+'>' +
+        '<div class="big-letter">'+esc(l.chip)+'</div>' +
+        '<div class="sl-name">'+esc(l.title)+(rec&&rec.stars? ' · '+starStr(rec.stars) : '')+'</div>' +
+        '<div class="syll-grid">'+tiles+'</div>' +
+        '<div class="word-preview">'+words+'</div>' +
+      '</div>' +
+      '<div class="actions-col">' +
+        '<button class="btn big block" data-a="begin">🚀 ¡Empezar la lección!</button>' +
+        '<div class="btn-row">' +
+          '<button class="btn ghost" data-a="say-all">🔊 Escuchar todo</button>' +
+          '<button class="btn ghost" data-a="home">🏠 Inicio</button>' +
+        '</div>' +
+      '</div>' +
+      tabbar();
+  }
+
+  /* ================= screen: games ================= */
+  function viewGame(){
+    var l = lessonById(G.lessonId);
+    if(G.part === 0) return viewGameA(l);
+    if(G.part === 1) return viewGameB(l);
+    return viewGameC(l);
+  }
+
+  function viewGameA(l){
+    var target = l.syl[G.round];
+    if(G.cache.aRound !== G.round){
+      var n = optionCount();
+      var decoys = shuffle(l.syl.filter(function(s){ return s !== target; }));
+      var extra = shuffle(SYL_POOL.filter(function(s){ return s !== target && decoys.indexOf(s) === -1; }));
+      var opts = [target].concat(decoys.concat(extra).slice(0, n-1));
+      G.cache.aOpts = shuffle(opts);
+      G.cache.aRound = G.round;
+      if(S.settings.difficulty !== 'dificil') pendingSay = target;
+    }
+    var opts = G.cache.aOpts.map(function(s){
+      return '<button class="option-btn" data-a="pick-syl" data-v="'+esc(s)+'" data-c="'+esc(target)+'">'+esc(s)+'</button>';
+    }).join('');
+
+    return header({ title:l.title, sub:'Juego 1 de 3 · Escucha y elige' }) +
+      navbar(l, 0) +
+      '<div class="mascot-bubble" '+accVars(l)+'><span class="emoji">👂</span><p>Escucha el sonido y toca la sílaba correcta.</p></div>' +
+      '<div class="game-card" '+accVars(l)+'>' +
+        '<div class="prompt-label">Sílaba '+(G.round+1)+' de '+l.syl.length+'</div>' +
+        '<button class="speaker-btn" data-a="say" data-t="'+esc(target)+'">🔊</button>' +
+        '<div class="options-row">'+opts+'</div>' +
+        '<div class="feedback-line" id="fb"></div>' +
+      '</div>' +
+      '<div class="btn-row" style="margin-top:12px;">' +
+        '<button class="btn ghost" data-a="say" data-t="'+esc(target)+'">🔁 Repetir</button>' +
+        '<button class="btn ghost" data-a="exit-confirm">✕ Salir</button>' +
+      '</div>' +
+      tabbar();
+  }
+
+  function viewGameB(l){
+    var item = l.w[G.round];
+    var word = item[0], emoji = item[1], parts = item[2];
+    if(G.cache.bRound !== G.round){
+      var tiles = parts.map(function(s,i){ return {s:s, k:'t'+i, used:false}; });
+      if(S.settings.difficulty === 'dificil'){
+        var extra = shuffle(SYL_POOL.filter(function(s){ return parts.indexOf(s) === -1; }))[0];
+        if(extra) tiles.push({s:extra, k:'x', used:false});
+      }
+      G.cache.bTiles = shuffle(tiles);
+      G.cache.bFilled = [];
+      G.cache.bRound = G.round;
+      pendingSay = word;
+    }
+    var slots = parts.map(function(p, i){
+      var v = G.cache.bFilled[i];
+      return '<div class="word-slot'+(v?' filled':'')+'">'+(v?esc(v):'')+'</div>';
+    }).join('');
+    var tilesHtml = G.cache.bTiles.map(function(t){
+      return '<button class="tile-btn'+(t.used?' used':'')+'" data-a="pick-tile" data-k="'+t.k+'" data-s="'+esc(t.s)+'"'+(t.used?' disabled':'')+'>'+esc(t.s)+'</button>';
+    }).join('');
+    var showHint = S.settings.difficulty === 'facil';
+
+    return header({ title:l.title, sub:'Juego 2 de 3 · Arma la palabra' }) +
+      navbar(l, 1) +
+      '<div class="mascot-bubble" '+accVars(l)+'><span class="emoji">🧩</span><p>Toca las sílabas en orden para armar la palabra.</p></div>' +
+      '<div class="game-card" '+accVars(l)+'>' +
+        '<div class="prompt-label">Palabra '+(G.round+1)+' de '+l.w.length+'</div>' +
+        '<div class="big-emoji">'+emoji+'</div>' +
+        (showHint ? '<div class="hint-word">'+esc(parts.join(' - '))+'</div>' : '') +
+        '<button class="speaker-btn sm" data-a="say" data-t="'+esc(word)+'">🔊</button>' +
+        '<div class="word-blanks">'+slots+'</div>' +
+        '<div class="tiles-row">'+tilesHtml+'</div>' +
+        '<div class="feedback-line" id="fb"></div>' +
+      '</div>' +
+      '<div class="btn-row" style="margin-top:12px;">' +
+        '<button class="btn ghost" data-a="clear-word">↩ Borrar</button>' +
+        '<button class="btn ghost" data-a="exit-confirm">✕ Salir</button>' +
+      '</div>' +
+      tabbar();
+  }
+
+  function viewGameC(l){
+    var item = l.s[G.round];
+    var text = item[0], answer = item[1];
+    if(G.cache.cRound !== G.round){
+      var n = optionCount();
+      var own = shuffle(l.w.map(function(w){ return w[0]; }).filter(function(w){ return w !== answer; }));
+      var out = shuffle(WORD_POOL.map(function(w){ return w[0]; })
+        .filter(function(w){ return w !== answer && own.indexOf(w) === -1; }));
+      G.cache.cOpts = shuffle([answer].concat(own.concat(out).slice(0, n-1)));
+      G.cache.cRound = G.round;
+      pendingSay = text.replace('___','...');
+    }
+    var emojiOf = {};
+    WORD_POOL.forEach(function(w){ emojiOf[w[0]] = w[1]; });
+    var opts = G.cache.cOpts.map(function(w){
+      return '<button class="option-btn wordy" data-a="pick-word" data-v="'+esc(w)+'" data-c="'+esc(answer)+'">' +
+        '<span class="oe">'+(emojiOf[w]||'🔤')+'</span>'+esc(w)+'</button>';
+    }).join('');
+    var sentence = esc(text).replace('___','<span class="blank">___</span>');
+
+    return header({ title:l.title, sub:'Juego 3 de 3 · Completa la frase' }) +
+      navbar(l, 2) +
+      '<div class="mascot-bubble" '+accVars(l)+'><span class="emoji">📖</span><p>Lee la frase y elige la palabra que falta.</p></div>' +
+      '<div class="game-card" '+accVars(l)+'>' +
+        '<div class="prompt-label">Frase '+(G.round+1)+' de '+l.s.length+'</div>' +
+        '<button class="speaker-btn sm" data-a="say" data-t="'+esc(text.replace('___','...'))+'">🔊</button>' +
+        '<div class="sentence-text">'+sentence+'</div>' +
+        '<div class="options-row">'+opts+'</div>' +
+        '<div class="feedback-line" id="fb"></div>' +
+      '</div>' +
+      '<div class="btn-row" style="margin-top:12px;">' +
+        '<button class="btn ghost" data-a="say" data-t="'+esc(text.replace('___','...'))+'">🔁 Repetir</button>' +
+        '<button class="btn ghost" data-a="exit-confirm">✕ Salir</button>' +
+      '</div>' +
+      tabbar();
+  }
+
+  /* ================= screen: lesson done ================= */
+  function viewDone(){
+    var l = lessonById(G.lessonId);
+    var next = LESSONS[l.globalIdx + 1];
+    var msg = G.starsEarned === 3 ? '¡Perfecto, sin ningún error!' :
+              G.starsEarned === 2 ? '¡Muy bien! Casi sin errores.' : '¡Lo lograste! Practica de nuevo para más estrellas.';
+    return header({ title:'¡Lección lista!', sub:l.title }) +
+      '<div class="game-card complete" '+accVars(l)+'>' +
+        '<div class="big-emoji">🎉</div>' +
+        '<h2 style="color:var(--acc);margin:4px 0;">'+esc(l.title)+'</h2>' +
+        '<div class="stars-earned">'+starStr(G.starsEarned)+'</div>' +
+        '<p style="font-weight:700;color:var(--ink-soft);margin:0 0 4px;">'+esc(msg)+'</p>' +
+        '<div class="actions-col">' +
+          (next ? '<button class="btn big" data-a="open-lesson" data-id="'+next.id+'">▶ Siguiente: '+esc(next.title)+'</button>' : '') +
+          '<button class="btn secondary" data-a="repeat">🔁 Repetir esta lección</button>' +
+          '<button class="btn secondary" data-a="home">🏠 Volver al inicio</button>' +
+        '</div>' +
+      '</div>' +
+      tabbar();
+  }
+
+  /* ================= screen: achievements ================= */
+  function viewAchievements(){
+    var got = S.achievements.length;
+    var cards = ACHIEVEMENTS.map(function(a){
+      var have = S.achievements.indexOf(a.id) > -1;
+      var val = Math.min(statValue(a.stat), a.goal);
+      var pct = Math.round(val / a.goal * 100);
+      return '<div class="ach'+(have?' got':'')+'">' +
+        (have ? '<span class="ribbon">🎖️</span>' : '') +
+        '<div class="ai">'+a.icon+'</div>' +
+        '<b>'+esc(a.name)+'</b>' +
+        '<small>'+esc(a.desc)+'</small>' +
+        '<div class="ach-bar"><i style="width:'+pct+'%"></i></div>' +
+        '<div class="ach-pct">'+val+' / '+a.goal+'</div>' +
+      '</div>';
+    }).join('');
+
+    return header({ title:'Logros', sub:got+' de '+ACHIEVEMENTS.length+' trofeos conseguidos' }) +
+      '<div class="hero">' +
+        '<div class="who">🏆</div>' +
+        '<h2>'+got+' / '+ACHIEVEMENTS.length+'</h2>' +
+        '<p>Trofeos de '+esc(S.name)+'</p>' +
+        '<div class="stat-strip">' +
+          '<div class="stat-box"><b>'+(S.stats.words||0)+'</b><span>Palabras</span></div>' +
+          '<div class="stat-box"><b>'+(S.stats.syllables||0)+'</b><span>Sílabas</span></div>' +
+          '<div class="stat-box"><b>'+(S.stats.sentences||0)+'</b><span>Frases</span></div>' +
+        '</div>' +
+        '<div class="stat-strip" style="margin-top:8px;">' +
+          '<div class="stat-box"><b>'+(S.stats.games||0)+'</b><span>Partidas</span></div>' +
+          '<div class="stat-box"><b>'+(S.stats.bestStreak||0)+'</b><span>Mejor racha</span></div>' +
+          '<div class="stat-box"><b>'+(S.stats.days||0)+'</b><span>Días</span></div>' +
+        '</div>' +
+      '</div>' +
+      '<div class="section-title"><h3>🎖️ Vitrina de trofeos</h3><small>Toca jugar para desbloquear</small></div>' +
+      '<div class="ach-grid">'+cards+'</div>' +
+      '<div class="actions-col"><button class="btn block" data-a="tab" data-tab="play">🎮 Volver a jugar</button></div>' +
+      tabbar();
+  }
+
+  /* ================= screen: settings ================= */
+  function viewSettings(){
+    var list = esVoices();
+    var voiceOpts = '<option value="">Voz automática del dispositivo</option>' +
+      list.map(function(v){
+        return '<option value="'+esc(v.voiceURI)+'"'+(S.settings.voiceURI===v.voiceURI?' selected':'')+'>'+esc(v.name)+' ('+esc(v.lang)+')</option>';
+      }).join('');
+    if(!list.length){
+      voiceOpts = '<option value="">No se encontraron voces en español</option>';
+    }
+    function seg(name, value, opts){
+      return '<div class="seg">' + opts.map(function(o){
+        return '<button data-a="set-'+name+'" data-v="'+o.v+'" class="'+(value===o.v?'on':'')+'">' +
+          '<span class="se">'+o.e+'</span>'+esc(o.l)+'</button>';
+      }).join('') + '</div>';
+    }
+    function sw(action, on){
+      return '<button class="switch'+(on?' on':'')+'" data-a="'+action+'" role="switch" aria-checked="'+(on?'true':'false')+'"><i></i></button>';
+    }
+
+    return header({ title:'Configuración', sub:'Ajusta la voz, la dificultad y el sonido' }) +
+      '<div class="set-group">' +
+        '<h3>🗣️ Voz que lee</h3>' +
+        '<div class="set-row switch-row"><span><label style="margin:0;">Leer en voz alta</label>' +
+          '<div class="desc" style="margin:2px 0 0;">Dicta sílabas, palabras y frases</div></span>' + sw('toggle-voice', S.settings.voiceOn) + '</div>' +
+        '<div class="set-row">' +
+          '<label for="voiceSel">Elegir voz</label>' +
+          '<div class="desc">Las voces disponibles dependen del dispositivo.</div>' +
+          '<select id="voiceSel" data-a="set-voice">'+voiceOpts+'</select>' +
+        '</div>' +
+        '<div class="set-row">' +
+          '<label>Velocidad <span class="rangeval" id="rateVal">'+S.settings.rate.toFixed(2)+'×</span></label>' +
+          '<div class="desc">🐢 Más lenta para empezar · 🐇 más rápida cuando ya lee bien</div>' +
+          '<input type="range" min="0.5" max="1.3" step="0.05" value="'+S.settings.rate+'" data-a="set-rate">' +
+        '</div>' +
+        '<div class="set-row">' +
+          '<label>Tono de la voz <span class="rangeval" id="pitchVal">'+S.settings.pitch.toFixed(2)+'</span></label>' +
+          '<div class="desc">Más grave o más agudo</div>' +
+          '<input type="range" min="0.6" max="1.6" step="0.05" value="'+S.settings.pitch+'" data-a="set-pitch">' +
+        '</div>' +
+        '<button class="btn block" data-a="test-voice">▶ Probar la voz</button>' +
+      '</div>' +
+
+      '<div class="set-group">' +
+        '<h3>🎯 Dificultad</h3>' +
+        '<div class="set-row">' +
+          '<div class="desc" style="margin-top:0;">Fácil: 2 opciones y pistas visibles · Normal: 3 opciones · Desafío: 4 opciones, sin pistas ni audio automático.</div>' +
+          seg('diff', S.settings.difficulty, [
+            {v:'facil', e:'🐣', l:'Fácil'},
+            {v:'normal', e:'🙂', l:'Normal'},
+            {v:'dificil', e:'🔥', l:'Desafío'}
+          ]) +
+        '</div>' +
+      '</div>' +
+
+      '<div class="set-group">' +
+        '<h3>🎨 Juego</h3>' +
+        '<div class="set-row switch-row"><span><label style="margin:0;">Efectos de sonido</label>' +
+          '<div class="desc" style="margin:2px 0 0;">Sonidos de acierto y error</div></span>' + sw('toggle-sfx', S.settings.sfx) + '</div>' +
+        '<div class="set-row switch-row"><span><label style="margin:0;">Animaciones y confeti</label>' +
+          '<div class="desc" style="margin:2px 0 0;">Mensajes grandes de "¡Muy bien!"</div></span>' + sw('toggle-anim', S.settings.animations) + '</div>' +
+        '<div class="set-row switch-row"><span><label style="margin:0;">Abrir todas las lecciones</label>' +
+          '<div class="desc" style="margin:2px 0 0;">Para practicar cualquier letra sin orden</div></span>' + sw('toggle-unlock', S.settings.unlockAll) + '</div>' +
+        '<div class="set-row">' +
+          '<label for="nameIn">Nombre del jugador</label>' +
+          '<input type="text" id="nameIn" maxlength="18" value="'+esc(S.name)+'" data-a="set-name">' +
+        '</div>' +
+      '</div>' +
+
+      '<div class="set-group">' +
+        '<h3>📱 Varios dispositivos</h3>' +
+        '<div class="set-row">' +
+          '<div class="desc" style="margin-top:0;">El progreso se guarda en cada dispositivo por separado. Copia el código aquí y pégalo en el otro dispositivo para juntar estrellas y logros.</div>' +
+          '<div class="btn-row">' +
+            '<button class="btn secondary" data-a="export-code">📤 Copiar código</button>' +
+            '<button class="btn secondary" data-a="import-code">📥 Pegar código</button>' +
+          '</div>' +
+        '</div>' +
+      '</div>' +
+
+      '<div class="set-group">' +
+        '<h3>♻️ Progreso</h3>' +
+        '<div class="set-row"><div class="desc" style="margin-top:0;">'+lessonsCompleted()+' lecciones · '+totalStars()+' de '+MAX_STARS+' estrellas · '+S.achievements.length+' logros.</div>' +
+        '<button class="btn danger block" data-a="reset">🗑️ Borrar todo el progreso</button></div>' +
+      '</div>' +
+
+      '<div class="actions-col"><button class="btn block" data-a="tab" data-tab="play">🎮 Volver a jugar</button></div>' +
+      tabbar();
+  }
+
+  /* ================= render ================= */
+  var app = document.getElementById('app');
+  function render(){
+    var html;
+    if(tab === 'ach') html = viewAchievements();
+    else if(tab === 'set') html = viewSettings();
+    else if(screen === 'intro') html = viewIntro();
+    else if(screen === 'game') html = viewGame();
+    else if(screen === 'done') html = viewDone();
+    else html = viewHome();
+    app.innerHTML = html;
+    if(pendingSay){
+      var t = pendingSay; pendingSay = null;
+      setTimeout(function(){ say(t); }, 320);
+    }
+  }
+
+  function setFb(ok, msg){
+    var el = document.getElementById('fb');
+    if(!el) return;
+    el.textContent = msg;
+    el.className = 'feedback-line ' + (ok ? 'good' : 'bad');
+  }
+
+  /* ================= interactions ================= */
+  app.addEventListener('click', function(e){
+    var el = e.target.closest('[data-a]');
+    if(!el) return;
+    var a = el.getAttribute('data-a');
+    ensureAudio();
+
+    switch(a){
+      case 'tab': {
+        tab = el.getAttribute('data-tab');
+        if(tab === 'play' && screen === 'game'){ /* keep game */ }
+        render();
+        return;
+      }
+      case 'toggle-voice':
+        S.settings.voiceOn = !S.settings.voiceOn;
+        if(!S.settings.voiceOn){ try{ window.speechSynthesis.cancel(); }catch(err){} }
+        save(); render(); return;
+      case 'toggle-sfx': S.settings.sfx = !S.settings.sfx; save(); render(); if(S.settings.sfx) sfxOk(); return;
+      case 'toggle-anim': S.settings.animations = !S.settings.animations; save(); render(); return;
+      case 'toggle-unlock': S.settings.unlockAll = !S.settings.unlockAll; save(); render(); return;
+      case 'set-diff': S.settings.difficulty = el.getAttribute('data-v'); save(); render(); return;
+      case 'test-voice':
+        say('Hola ' + S.name + ', vamos a leer juntos. ma, me, mi, mo, mu.');
+        return;
+      case 'export-code':
+        showModal({
+          icon:'📤', title:'Código de progreso',
+          text:'Copia este código y pégalo en el otro dispositivo, en Ajustes → Pegar código.',
+          html:'<textarea id="codeArea" readonly rows="4" style="width:100%;padding:9px;border-radius:11px;border:2px solid var(--wood-dark);font-family:monospace;font-size:0.72rem;resize:vertical;background:#fff;color:var(--ink);">'+esc(toCode())+'</textarea>' +
+               '<button class="btn secondary block" data-copy="1" style="margin-top:9px;">📋 Copiar al portapapeles</button>',
+          focus:'#codeArea',
+          buttons:[{ label:'Listo', onClick:function(){} }]
+        });
+        return;
+      case 'import-code':
+        showModal({
+          icon:'📥', title:'Pegar código de progreso',
+          text:'Pega aquí el código del otro dispositivo. Se juntará con el progreso actual, sin borrar nada.',
+          html:'<textarea id="codeArea" rows="4" placeholder="SM1-..." style="width:100%;padding:9px;border-radius:11px;border:2px solid var(--wood-dark);font-family:monospace;font-size:0.72rem;resize:vertical;background:#fff;color:var(--ink);"></textarea>',
+          focus:'#codeArea',
+          buttons:[
+            { label:'Importar progreso', onClick:function(val){
+                var p = fromCode(val);
+                if(!p){ toast('⚠️','Código no válido','Revisa que esté completo y empiece con SM1-'); return; }
+                applyCode(p);
+                checkAchievements();
+                tab='play'; screen='home'; G=null; render();
+                toast('✅','Progreso importado', lessonsCompleted()+' lecciones · '+totalStars()+' estrellas');
+                sfxWin();
+              } },
+            { label:'Cancelar', cls:'secondary', onClick:function(){} }
+          ]
+        });
+        return;
+      case 'reset':
+        showModal({
+          icon:'🗑️', title:'¿Borrar todo el progreso?',
+          text:'Se perderán las estrellas, los logros y las lecciones completadas. Esto no se puede deshacer.',
+          buttons:[
+            { label:'No, conservar todo', onClick:function(){} },
+            { label:'Sí, empezar de cero', cls:'danger', onClick:function(){
+                var nm = S.name, st = S.settings;
+                S = freshState(); S.name = nm; S.settings = st;
+                save(); markToday(); tab='play'; screen='home'; G=null; openStage=null; render();
+                toast('♻️','Progreso borrado','Todo vuelve a comenzar');
+              } }
+          ]
+        });
+        return;
+
+      case 'toggle-stage': {
+        var si = parseInt(el.getAttribute('data-si'), 10);
+        openStage = (openStage === si) ? -1 : si;
+        render(); return;
+      }
+      case 'scroll-map': {
+        var m = document.getElementById('mapa');
+        if(m) m.scrollIntoView({behavior:'smooth', block:'start'});
+        return;
+      }
+      case 'locked':
+        toast('🔒','Lección bloqueada','Completa la anterior, o ábrelas todas en Ajustes');
+        return;
+      case 'open-lesson':
+        tab = 'play';
+        startLesson(el.getAttribute('data-id'));
+        return;
+      case 'begin': beginParts(); return;
+      case 'repeat': startLesson(G.lessonId); return;
+      case 'home': goHome(); return;
+      case 'home-confirm':
+        if(screen === 'game') confirmExit(); else goHome();
+        return;
+      case 'exit-confirm': confirmExit(); return;
+      case 'back':
+        if(screen === 'game'){
+          if(G.round > 0 || G.part > 0){
+            showModal({
+              icon:'◀', title:'¿Volver atrás?',
+              text:'Puedes volver al inicio de la lección o salir al mapa.',
+              buttons:[
+                { label:'Seguir jugando', onClick:function(){} },
+                { label:'Reiniciar la lección', cls:'secondary', onClick:function(){ startLesson(G.lessonId); } },
+                { label:'Salir al inicio', cls:'secondary', onClick:goHome }
+              ]
+            });
+          } else { screen='intro'; render(); }
+        } else { goHome(); }
+        return;
+      case 'say': say(el.getAttribute('data-t')); return;
+      case 'say-all': {
+        var l0 = lessonById(G.lessonId);
+        say(l0.syl.join(', ') + '. ' + l0.w.map(function(w){ return w[0]; }).join(', ') + '.');
+        return;
+      }
+      case 'clear-word':
+        if(G && G.cache.bTiles){
+          G.cache.bFilled = [];
+          G.cache.bTiles.forEach(function(t){ t.used = false; });
+          render();
+        }
+        return;
+
+      /* ---------- gameplay ---------- */
+      case 'pick-syl': {
+        var v = el.getAttribute('data-v'), c = el.getAttribute('data-c');
+        var l1 = lessonById(G.lessonId);
+        if(v === c){
+          el.classList.add('ok');
+          sfxOk(); bumpStreak(true);
+          S.stats.syllables = (S.stats.syllables||0) + 1; save();
+          showPraise(pick(PRAISE));
+          setFb(true, '¡Correcto!');
+          setTimeout(function(){
+            checkAchievements();
+            if(G.round + 1 < l1.syl.length){
+              G.round += 1; render();
+            } else { nextPart(); }
+          }, 820);
+        } else {
+          el.classList.add('no');
+          setTimeout(function(){ el.classList.remove('no'); }, 400);
+          G.mistakes += 1; bumpStreak(false); save();
+          sfxNo(); showPraise(pick(MISSES), true);
+          setFb(false, 'Escucha otra vez y vuelve a intentar');
+          setTimeout(function(){ say(c); }, 700);
+        }
+        return;
+      }
+
+      case 'pick-tile': {
+        var l2 = lessonById(G.lessonId);
+        var item = l2.w[G.round];
+        var parts = item[2];
+        var s = el.getAttribute('data-s'), k = el.getAttribute('data-k');
+        var need = parts[G.cache.bFilled.length];
+        if(s === need){
+          for(var i=0;i<G.cache.bTiles.length;i++){ if(G.cache.bTiles[i].k === k){ G.cache.bTiles[i].used = true; break; } }
+          G.cache.bFilled.push(s);
+          sfxTap();
+          var complete = G.cache.bFilled.length === parts.length;
+          render();
+          say(s, {rate: Math.min(1.3, S.settings.rate + 0.05)});
+          if(complete){
+            S.stats.words = (S.stats.words||0) + 1;
+            bumpStreak(true); save();
+            setTimeout(function(){
+              say(item[0]);
+              sfxOk(); showPraise(pick(PRAISE));
+              setFb(true, '¡Palabra completa: ' + item[0] + '!');
+            }, 420);
+            setTimeout(function(){
+              checkAchievements();
+              if(G.round + 1 < l2.w.length){ G.round += 1; render(); }
+              else { nextPart(); }
+            }, 1650);
+          }
+        } else {
+          el.classList.add('no');
+          setTimeout(function(){ el.classList.remove('no'); }, 400);
+          G.mistakes += 1; bumpStreak(false); save();
+          sfxNo(); showPraise(pick(MISSES), true);
+          setFb(false, 'Esa no va aquí. Prueba con otra sílaba.');
+        }
+        return;
+      }
+
+      case 'pick-word': {
+        var v2 = el.getAttribute('data-v'), c2 = el.getAttribute('data-c');
+        var l3 = lessonById(G.lessonId);
+        if(v2 === c2){
+          el.classList.add('ok');
+          sfxOk(); bumpStreak(true);
+          S.stats.sentences = (S.stats.sentences||0) + 1; save();
+          showPraise(pick(PRAISE));
+          setFb(true, '¡Muy bien leído!');
+          var full = l3.s[G.round][0].replace('___', c2);
+          setTimeout(function(){ say(full); }, 500);
+          setTimeout(function(){
+            checkAchievements();
+            if(G.round + 1 < l3.s.length){ G.round += 1; render(); }
+            else { nextPart(); }
+          }, 2100);
+        } else {
+          el.classList.add('no');
+          setTimeout(function(){ el.classList.remove('no'); }, 400);
+          G.mistakes += 1; bumpStreak(false); save();
+          sfxNo(); showPraise(pick(MISSES), true);
+          setFb(false, 'Lee la frase otra vez con calma');
+        }
+        return;
+      }
+    }
+  });
+
+  /* range / select / text inputs (no full re-render, to keep focus) */
+  app.addEventListener('input', function(e){
+    var el = e.target.closest('[data-a]');
+    if(!el) return;
+    var a = el.getAttribute('data-a');
+    if(a === 'set-rate'){
+      S.settings.rate = parseFloat(el.value);
+      var rv = document.getElementById('rateVal'); if(rv) rv.textContent = S.settings.rate.toFixed(2)+'×';
+      save();
+    } else if(a === 'set-pitch'){
+      S.settings.pitch = parseFloat(el.value);
+      var pv = document.getElementById('pitchVal'); if(pv) pv.textContent = S.settings.pitch.toFixed(2);
+      save();
+    } else if(a === 'set-name'){
+      var n = el.value.trim();
+      S.name = n || 'Benjamín';
+      save();
+    }
+  });
+  app.addEventListener('change', function(e){
+    var el = e.target.closest('[data-a]');
+    if(!el) return;
+    var a = el.getAttribute('data-a');
+    if(a === 'set-voice'){
+      S.settings.voiceURI = el.value; save();
+      say('Hola ' + S.name + ', así suena mi voz.');
+    } else if(a === 'set-rate' || a === 'set-pitch'){
+      say('fa, fe, fi, fo, fu');
+    }
+  });
+
+  document.addEventListener('keydown', function(e){
+    if(e.key === 'Escape'){
+      if(modalEl.classList.contains('on')) closeModal();
+      else if(screen === 'game') confirmExit();
+    }
+  });
+
+  render();
+})();
+</script>
+
+<script>
+  if ('serviceWorker' in navigator) {
+    window.addEventListener('load', function () {
+      navigator.serviceWorker.register('./sw.js').catch(function (e) {
+        console.warn('El modo sin conexión no se pudo activar:', e);
+      });
+    });
+  }
+</script>
+</body>
+</html>
